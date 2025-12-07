@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model message {
+  id         Int       @id @default(autoincrement())
+  content    String
+  project_id Int
+  user_id    Int
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  project    project   @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model project {
+  id             Int              @id @default(autoincrement())
+  name           String
+  image_url      String?
+  leader_id      Int
+  created_at     DateTime?        @default(now()) @db.Timestamp(6)
+  message        message[]
+  users          users            @relation(fields: [leader_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  project_member project_member[]
+  tasks          tasks[]
+}
+
+model project_member {
+  id         Int     @id @default(autoincrement())
+  project_id Int
+  user_id    Int
+  project    project @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users      users   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model tasks {
+  id          Int       @id @default(autoincrement())
+  assigned_to Int?
+  project_id  Int?
+  titre       String
+  description String?
+  deadline    DateTime? @db.Date
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  priority    String?
+  tags        String[]
+  users       users?    @relation(fields: [assigned_to], references: [id], onUpdate: NoAction)
+  project     project?  @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model users {
+  id             Int              @id @default(autoincrement())
+  full_name      String?
+  email          String?          @unique
+  password       String?
+  major          String?
+  bio            String?
+  profile_img    String?
+  message        message[]
+  project        project[]
+  project_member project_member[]
+  tasks          tasks[]
+}
