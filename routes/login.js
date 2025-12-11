@@ -17,7 +17,7 @@ router.post("/login", async (req, res) => {
     if (findUser) {
         bycrypt.compare(password, findUser.password, (err, result) => {
             if (result) {
-                const jwtToken = jwt.sign({ email: findUser.email }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: "1h" });
+                const jwtToken = jwt.sign({ id: findUser.id, email: findUser.email }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: "1h" });
                 res.status(200).json({ token: jwtToken });
             }
             else {

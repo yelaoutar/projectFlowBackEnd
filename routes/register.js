@@ -23,7 +23,7 @@ router.post("/register", async (req, res) => {
             }
             else {
 
-                await prisma.users.create({
+                const newUser = await prisma.users.create({
                     data: {
                         full_name: fullName,
                         email: email,
@@ -33,7 +33,7 @@ router.post("/register", async (req, res) => {
                         profile_img: profile_img || null
                     }
                 });
-                const jwtToken = jwt.sign({ email: email }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: "1h" });
+                const jwtToken = jwt.sign({ id: newUser.id, email: newUser.email }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: "1h" });
                 res.status(201).json({ token: jwtToken });
             }
         });
