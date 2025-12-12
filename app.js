@@ -14,6 +14,12 @@ import getProjectsRouter from "./routes/getProjects.js";
 import socketAuth from "./middleware/socketAuth.js";
 import modifyTheReadRouter from "./routes/modifyTheRead.js";
 import getNotificationsRouter from "./routes/getNotifications.js";
+import getUserEmailRouter from "./routes/getUserEmail.js";
+import addTasksRouter from "./routes/addTasks.js";
+import getTasksRouter from "./routes/getTasks.js";
+import updateStatusTaskRouter from "./routes/updateStatusTask.js";
+import modifyProjectRouter from "./routes/ModifyProject.js";
+
 import cors from "cors";
 import path from 'path';
 import http from "http";
@@ -38,8 +44,12 @@ export const io = new Server(server, {
         origin: "*",
     },
 });
+const onlineUsers = new Map();
 io.use(socketAuth);
 io.on("connection", (socket) => {
+    const userId = socket.user;
+    onlineUsers.set(userId, socket.id);
+    io.emit('userOnline', { userId });
 
     console.log(`a user connected to socket.io ${socket.id}`);
     socket.on("joinProject", async ({ projectId }) => {
@@ -76,7 +86,31 @@ io.on("connection", (socket) => {
         console.log(`User ${socket.user} joined their personal room`);
     });
 
+    socket.on('getOnlineMembers', async (projectId, callback) => {
 
+
+        const projectMembers = await prisma.project_member.findMany({
+            where: { project_id: projectId },
+            select: { user_id: true }
+        });
+
+
+        const project = await prisma.project.findUnique({
+            where: { id: projectId },
+            select: { leader_id: true }
+        });
+
+
+        const memberIds = [
+            project.leader_id,
+            ...projectMembers.map(m => m.user_id)
+        ];
+
+
+        const onlineMemberIds = memberIds.filter(id => onlineUsers.has(id));
+
+        callback(onlineMemberIds);
+    });
     socket.on("sendMessage", async ({ projectId, content }) => {
         console.log(content);
         const isMember = await prisma.project_member.findFirst({
@@ -95,28 +129,31 @@ io.on("connection", (socket) => {
 
 
         io.to(`project:${projectId}`).emit("newMessage", message);
+        const projectMembers = await prisma.project_member.findMany({
+            where: { project_id: projectId },
+            select: { user_id: true }
+        });
+        const project2 = await prisma.project.findUnique({
+            where: { id: projectId },
+            select: { leader_id: true }
+        });
+
+        const memberIds = [project2.leader_id, ...projectMembers.map(m => m.user_id)];
+
+
+        memberIds.forEach(memberId => {
+            if (memberId !== socket.user) {
+                io.to(`user:${memberId}`).emit('chatNotification', { projectId });
+            }
+        });
     });
 
     socket.on("disconnect", () => {
         console.log("User disconnected:", socket.id);
+        onlineUsers.delete(socket.user);
+        io.emit('userOffline', { userId: socket.user });
     });
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -132,6 +169,11 @@ app.use("/api", acceptInvitationRouter);
 app.use("/api", getProjectsRouter);
 app.use("/api", modifyTheReadRouter);
 app.use("/api", getNotificationsRouter);
+app.use("/api", getUserEmailRouter);
+app.use("/api", addTasksRouter);
+app.use("/api", getTasksRouter);
+app.use("/api", updateStatusTaskRouter);
+app.use("/api", modifyProjectRouter);
 server.listen(port, () => {
     console.log(`server listen in port ${port}`)
 })
