@@ -20,6 +20,7 @@ import getTasksRouter from "./routes/getTasks.js";
 import updateStatusTaskRouter from "./routes/updateStatusTask.js";
 import modifyProjectRouter from "./routes/ModifyProject.js";
 import updateTaskRouter from "./routes/updateTask.js";
+import testEmailRouter from "./routes/testEmail.js";
 
 import cors from "cors";
 import path from 'path';
@@ -162,6 +163,7 @@ io.on("connection", (socket) => {
 
 
 
+
 app.use("/api", registerRouter);
 app.use("/api", loginRouter);
 app.use("/api", getProfileRouter);
@@ -180,6 +182,7 @@ app.use("/api", getTasksRouter);
 app.use("/api", updateStatusTaskRouter);
 app.use("/api", modifyProjectRouter);
 app.use("/api", updateTaskRouter);
+app.use("/api", testEmailRouter);
 server.listen(port, () => {
     console.log(`server listen in port ${port}`)
 })
