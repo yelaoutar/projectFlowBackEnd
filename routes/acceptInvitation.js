@@ -2,6 +2,8 @@ import express from "express";
 import { PrismaClient } from "@prisma/client";
 import authenticate from "../middleware/authValidation.js";
 import { io } from "../app.js";
+import { sendEmail } from "../utils/senderEmail.js";
+import { getInvitationAcceptedEmail } from "../utils/emailTemplates.js";
 
 const router = express.Router();
 const prisma = new PrismaClient();
@@ -41,10 +43,9 @@ router.post("/accept/:id", authenticate, async (req, res) => {
             },
         });
 
-        const receiverMessage = `You joined project "${project.name}" successfully.`;
-        const leaderMessage = `${receiver.full_name} accepted your invitation to "${project.name}".`;
+        const receiverMessage = `You joined project "${project.name}" successfully`;
+        const leaderMessage = `${receiver.full_name} accepted your invitation to "${project.name}"`;
 
-        // Store notifications in database
         await prisma.notifications.create({
             data: {
                 user_id: invitation.receiver_id,
@@ -61,7 +62,6 @@ router.post("/accept/:id", authenticate, async (req, res) => {
             },
         });
 
-        // Send real-time notifications
         io.to(`user:${invitation.receiver_id}`).emit("notification", {
             message: receiverMessage,
         });
@@ -75,6 +75,26 @@ router.post("/accept/:id", authenticate, async (req, res) => {
                 project_id: invitation.project_id,
                 user_id: invitation.receiver_id,
             },
+        });
+
+        // Send welcome email to the receiver
+        const joinDate = new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+        const dashboardLink = `http://localhost:5173/projects/${invitation.project_id}`;
+
+        const emailHtml = getInvitationAcceptedEmail({
+            projectName: project.name,
+            joinDate,
+            dashboardLink
+        });
+
+        await sendEmail({
+            to: receiver.email,
+            subject: `Welcome to ${project.name}!`,
+            html: emailHtml
         });
     }
     res.json(updatedInvitation);

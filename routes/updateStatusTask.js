@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import authenticate from "../middleware/authValidation.js";
 const router = express.Router();
 const prisma = new PrismaClient();
-router.put("/task/:taskId", authenticate, async (req, res) => {
+router.put("/task/status/:taskId", authenticate, async (req, res) => {
     const taskId = Number(req.params.taskId);
     const { status } = req.body;
     const task = await prisma.tasks.update({

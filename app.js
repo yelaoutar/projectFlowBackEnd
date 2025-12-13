@@ -19,6 +19,7 @@ import addTasksRouter from "./routes/addTasks.js";
 import getTasksRouter from "./routes/getTasks.js";
 import updateStatusTaskRouter from "./routes/updateStatusTask.js";
 import modifyProjectRouter from "./routes/ModifyProject.js";
+import updateTaskRouter from "./routes/updateTask.js";
 
 import cors from "cors";
 import path from 'path';
@@ -174,6 +175,7 @@ app.use("/api", addTasksRouter);
 app.use("/api", getTasksRouter);
 app.use("/api", updateStatusTaskRouter);
 app.use("/api", modifyProjectRouter);
+app.use("/api", updateTaskRouter);
 server.listen(port, () => {
     console.log(`server listen in port ${port}`)
 })

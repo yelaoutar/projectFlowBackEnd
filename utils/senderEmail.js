@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 
-export const sendEmail = async ({ to, subject, body }) => {
+export const sendEmail = async ({ to, subject, body, html }) => {
 
     const transporter = nodemailer.createTransport({
         service: "gmail",
@@ -15,7 +15,7 @@ export const sendEmail = async ({ to, subject, body }) => {
         from: `"Project Management" <${process.env.EMAIL_USER}>`,
         to,
         subject,
-        html: `<div>
+        html: html || `<div>
              <p>${body}</p>
              <br/>
              <p>– The Team</p>

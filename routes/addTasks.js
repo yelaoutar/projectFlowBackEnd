@@ -12,7 +12,7 @@ router.post("/task", authenticate, async (req, res) => {
             assigned_to: assigned_to,
             project_id: project_id,
             priority,
-            description: description,
+            description,
             tags,
             deadline: new Date(deadline),
         }

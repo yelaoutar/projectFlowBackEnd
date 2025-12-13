@@ -1,4 +1,5 @@
 import { sendEmail } from "../utils/senderEmail.js";
+import { getInvitationEmail } from "../utils/emailTemplates.js";
 import express from "express";
 import { PrismaClient } from "@prisma/client";
 import authenticate from "../middleware/authValidation.js";
@@ -15,6 +16,7 @@ router.post("/project/:id/invite", authenticate, async (req, res) => {
         return res.status(403).json({ error: "Not authorized" });
     }
 
+    const sender = await prisma.users.findUnique({ where: { id: leaderId } });
     const results = [];
 
     for (const email of emails) {
@@ -25,7 +27,7 @@ router.post("/project/:id/invite", authenticate, async (req, res) => {
                 continue;
             }
 
-         
+
             const existingInvitation = await prisma.invitation.findFirst({
                 where: {
                     project_id: projectId,
@@ -50,11 +52,17 @@ router.post("/project/:id/invite", authenticate, async (req, res) => {
                 },
             });
 
+            const acceptLink = `http://localhost:5173/accept/${invitation.id}`;
+            const emailHtml = getInvitationEmail({
+                projectName: project.name,
+                senderName: sender.full_name,
+                acceptLink
+            });
+
             await sendEmail({
                 to: email,
-                subject: "You have been invited!",
-                body: `Click here to join: 
-              <a href="http://localhost:5173/accept/${invitation.id}">Accept</a>`,
+                subject: `You're invited to join "${project.name}"!`,
+                html: emailHtml
             });
 
             results.push({ email, status: "sent" });
