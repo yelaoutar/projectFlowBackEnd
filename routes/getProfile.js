@@ -1,9 +1,8 @@
 import express from "express";
-import { PrismaClient } from "@prisma/client";
-
+import { prisma } from "../app.js";
 import authenticate from "../middleware/authValidation.js";
 const router = express.Router();
-const prisma = new PrismaClient();
+
 router.get("/profile", authenticate, async (req, res) => {
     const { email } = req.user;
     const findUser = await prisma.users.findUnique({

@@ -1,8 +1,7 @@
 import express from "express";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../app.js";
 import authenticate from "../middleware/authValidation.js";
 const router = express.Router();
-const prisma = new PrismaClient();
 router.post("/task", authenticate, async (req, res) => {
     const { titre, assigned_to, project_id, priority, tags, deadline, description } = req.body;
 

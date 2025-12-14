@@ -1,10 +1,10 @@
 import express from "express";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../app.js";
 import bycrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import env from "dotenv";
 const router = express.Router();
-const prisma = new PrismaClient();
+
 env.config();
 router.post("/register", async (req, res) => {
     const { fullName, email, password, major, bio, profile_img } = req.body;

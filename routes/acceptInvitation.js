@@ -1,12 +1,13 @@
 import express from "express";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../app.js";
+
 import authenticate from "../middleware/authValidation.js";
 import { io } from "../app.js";
 import { sendEmail } from "../utils/senderEmail.js";
 import { getInvitationAcceptedEmail } from "../utils/emailTemplates.js";
 
 const router = express.Router();
-const prisma = new PrismaClient();
+
 router.post("/accept/:id", authenticate, async (req, res) => {
     const invitationId = Number(req.params.id);
     const status = req.body.status;

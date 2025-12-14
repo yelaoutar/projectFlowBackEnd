@@ -2,12 +2,12 @@
 
 import express from "express";
 import multer from "multer";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../app.js";
 import authMiddleware from "../middleware/authValidation.js";
 import { supabase } from "../utils/supabaseClient.js";
 
 const router = express.Router();
-const prisma = new PrismaClient();
+
 
 
 const upload = multer({

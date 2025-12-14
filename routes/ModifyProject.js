@@ -1,5 +1,5 @@
 import express from "express";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../app.js";
 import authenticate from "../middleware/authValidation.js";
 
 import multer from "multer";
@@ -7,7 +7,7 @@ import path from "path";
 import { supabase } from "../utils/supabaseClient.js";
 
 const router = express.Router();
-const prisma = new PrismaClient();
+
 
 const upload = multer({
     storage: multer.memoryStorage(),
