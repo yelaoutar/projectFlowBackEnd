@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express"
 import bodyParser from "body-parser";
 import { PrismaClient } from "@prisma/client";
@@ -21,6 +22,10 @@ import updateStatusTaskRouter from "./routes/updateStatusTask.js";
 import modifyProjectRouter from "./routes/ModifyProject.js";
 import updateTaskRouter from "./routes/updateTask.js";
 import testEmailRouter from "./routes/testEmail.js";
+import AiprojectRouter from "./routes/Aiproject.js";
+import AiTasksRouter from "./routes/AiTasks.js";
+import SaveRoadmapRouter from "./routes/SaveRoadmap.js";
+import getRoadmapsRouter from "./routes/getRoadmaps.js";
 
 import cors from "cors";
 import path from 'path';
@@ -179,6 +184,10 @@ app.use("/api", updateStatusTaskRouter);
 app.use("/api", modifyProjectRouter);
 app.use("/api", updateTaskRouter);
 app.use("/api", testEmailRouter);
+app.use("/ai", AiprojectRouter);
+app.use("/ai", AiTasksRouter);
+app.use("/api", SaveRoadmapRouter);
+app.use("/api", getRoadmapsRouter);
 server.listen(port, () => {
     console.log(`server listen in port ${port}`)
 })
