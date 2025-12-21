@@ -56,7 +56,7 @@ export const getInvitationEmail = ({ projectName, senderName, acceptLink }) => {
                 <td align="center" style="padding-top: 40px; padding-bottom: 20px;">
                     <!-- Logo Section - Using explicit pixel dimensions and block display -->
                     <div style="margin-bottom: 10px;">
-                        <img src="https://i.postimg.cc/RZhZqnsx/header.png" alt="ProjectFlow Logo" style="width: 70px; height: 70px;">
+                        <img src="https://uvmzdxioxrgsnvdkiihz.supabase.co/storage/v1/object/public/uploads/imageTitle/header.png" alt="ProjectFlow Logo" style="width: 70px; height: 70px;">
                     </div>
                     <div style="font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 700; color: #1a1f36; letter-spacing: -0.5px;">ProjectFlow</div>
                 </td>
@@ -165,7 +165,7 @@ export const getInvitationAcceptedEmail = ({ projectName, joinDate, dashboardLin
                 <td align="center" style="padding-top: 40px; padding-bottom: 20px;">
                     <!-- Logo Section -->
                     <div style="margin-bottom: 10px;">
-                        <img src="https://i.postimg.cc/RZhZqnsx/header.png" alt="ProjectFlow Logo" style="width: 70px; height: 70px;">
+                        <img src="https://uvmzdxioxrgsnvdkiihz.supabase.co/storage/v1/object/public/uploads/imageTitle/header.png" alt="ProjectFlow Logo" style="width: 70px; height: 70px;">
                     </div>
                     <div style="font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 700; color: #1a1f36; letter-spacing: -0.5px;">ProjectFlow</div>
                 </td>
